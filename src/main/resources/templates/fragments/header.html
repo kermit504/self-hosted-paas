@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${pageTitle} + ' - shpaas'">shpaas</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="nav">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">S</span>
+        <span>shpaas</span>
+    </a>
+    <div class="nav-links">
+        <a class="nav-link" th:href="@{/}">Deployments</a>
+        <a class="button" th:href="@{/deployments/new}">New deployment</a>
+    </div>
+</header>
+</body>
+</html>

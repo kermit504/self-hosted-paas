@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Deployment detail')}"></head>
+<body>
+<header th:replace="~{fragments/header :: nav}"></header>
+<main>
+    <div class="alert success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <div class="page-header">
+        <div>
+            <a class="hint" th:href="@{/}">Deployments</a>
+            <h1 class="page-title" th:text="${deployment.name}">app</h1>
+            <p class="subtitle">
+                <span class="badge" th:classappend="|status-${deployment.status}|"
+                      th:text="${deployment.status}">status</span>
+            </p>
+        </div>
+        <div class="actions">
+            <form method="post" th:action="@{/deployments/{id}/start(id=${deployment.id})}">
+                <button class="secondary" type="submit">Start</button>
+            </form>
+            <form method="post" th:action="@{/deployments/{id}/stop(id=${deployment.id})}">
+                <button class="secondary" type="submit">Stop</button>
+            </form>
+            <form method="post" th:action="@{/deployments/{id}/restart(id=${deployment.id})}">
+                <button class="secondary" type="submit">Restart</button>
+            </form>
+            <form method="post" th:action="@{/deployments/{id}/delete(id=${deployment.id})}"
+                  onsubmit="return confirm('Delete this deployment and all its resources?');">
+                <button class="danger" type="submit">Delete</button>
+            </form>
+            <a class="button secondary" th:href="@{/deployments/{id}/env(id=${deployment.id})}">Environment</a>
+            <a class="button secondary" th:href="@{/deployments/{id}(id=${deployment.id})}">Refresh</a>
+        </div>
+    </div>
+
+    <section class="card">
+        <h2>Overview</h2>
+        <dl>
+            <dt>Status</dt>
+            <dd th:text="${deployment.status}">status</dd>
+            <dt>Deployment id</dt>
+            <dd class="mono" th:text="${deployment.id}">id</dd>
+            <dt>App hostname</dt>
+            <dd class="mono" th:text="${deployment.name + '.' + appDomain}">host</dd>
+            <dt>Container port</dt>
+            <dd th:text="${deployment.containerPort}">80</dd>
+            <dt>App URL</dt>
+            <dd>
+                <a class="app-link" target="_blank" rel="noopener"
+                   th:href="${'http://' + deployment.name + '.' + appDomain}"
+                   th:text="${'http://' + deployment.name + '.' + appDomain}">url</a>
+            </dd>
+            <dt>Environment keys</dt>
+            <dd th:if="${envKeys.isEmpty()}">none</dd>
+            <dd class="mono" th:unless="${envKeys.isEmpty()}" th:text="${envKeys.toString()}">keys</dd>
+            <dt>Created</dt>
+            <dd class="mono" th:text="${deployment.createdAt}">created</dd>
+        </dl>
+    </section>
+
+    <section class="card" th:if="${!deployment.lastError.isEmpty()}">
+        <h2>Last error</h2>
+        <pre th:text="${deployment.lastError}">error</pre>
+    </section>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Build output</h2>
+            <pre th:text="${deployment.buildLog}">build output</pre>
+        </section>
+        <section class="card">
+            <h2>Container logs</h2>
+            <pre th:text="${logs}">logs</pre>
+        </section>
+    </div>
+
+    <section class="card danger-zone">
+        <h2>Delete deployment</h2>
+        <p class="hint">Removes the container, image, source files, and database record.</p>
+        <div class="actions">
+            <form method="post" th:action="@{/deployments/{id}/delete(id=${deployment.id})}"
+                  onsubmit="return confirm('Delete this deployment and all its resources?');">
+                <button class="danger" type="submit">Delete deployment</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

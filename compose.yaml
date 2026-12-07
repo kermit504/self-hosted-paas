@@ -1,0 +1,47 @@
+services:
+  shpaas:
+    build: .
+    image: shpaas/control-plane:latest
+    container_name: shpaas-control-plane
+    restart: unless-stopped
+    command:
+      - "--shpaas.data-dir=/srv/shpaas/data"
+      - "--shpaas.host-data-dir=/srv/shpaas/data"
+      - "--shpaas.app-domain=${SHPAAS_APP_DOMAIN:-kermitweb.me}"
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+    ports:
+      - "${SHPAAS_BIND_IP:-127.0.0.1}:${SHPAAS_PORT:-8080}:8080"
+      - "${SHPAAS_BIND_IP:-127.0.0.1}:${SHPAAS_TCP_PORT:-4100}:4100"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /srv/shpaas/data:/srv/shpaas/data
+    networks:
+      - shpaas-proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=shpaas-proxy"
+      - "traefik.http.routers.shpaas-dashboard.rule=Host(`${SHPAAS_DASHBOARD_HOST:-deploy-cloud.kermitweb.me}`)"
+      - "traefik.http.services.shpaas-dashboard.loadbalancer.server.port=8080"
+
+  traefik:
+    image: traefik:v3.6
+    container_name: shpaas-traefik
+    restart: unless-stopped
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedByDefault=false"
+      - "--providers.docker.network=shpaas-proxy"
+      - "--entrypoints.web.address=:80"
+    ports:
+      - "${SHPAAS_BIND_IP:-127.0.0.1}:${TRAEFIK_PORT:-80}:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - shpaas-proxy
+
+networks:
+  shpaas-proxy:
+    name: shpaas-proxy
+    driver: bridge

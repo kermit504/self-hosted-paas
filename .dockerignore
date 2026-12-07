@@ -1,0 +1,12 @@
+data
+.mvn
+src
+target/classes
+target/test-classes
+target/surefire-reports
+target/it-data
+target/smoke-data
+get-docker.sh
+mvnw
+mvnw.cmd
+*.md

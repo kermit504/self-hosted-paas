@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/header :: nav}"></header>
+<main>
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">Deployments</h1>
+            <p class="subtitle">Build, run, and route apps on your VM.</p>
+        </div>
+        <a class="button" th:href="@{/deployments/new}">New deployment</a>
+    </div>
+
+    <div class="alert success" th:if="${message}" th:text="${message}"></div>
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <section class="stats">
+        <div class="stat">
+            <div class="stat-value" th:text="${totalDeployments}">0</div>
+            <div class="stat-label">Total apps</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" th:text="${runningDeployments}">0</div>
+            <div class="stat-label">Running</div>
+        </div>
+        <div class="stat">
+            <div class="stat-value" th:text="${failedDeployments}">0</div>
+            <div class="stat-label">Needs attention</div>
+        </div>
+    </section>
+
+    <section class="card table-card" th:unless="${#lists.isEmpty(deployments)}">
+        <table>
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>App URL</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="deployment : ${deployments}">
+                <td>
+                    <strong>
+                        <a th:href="@{/deployments/{id}(id=${deployment.id})}" th:text="${deployment.name}">app</a>
+                    </strong>
+                </td>
+                <td>
+                    <span class="badge" th:classappend="|status-${deployment.status}|"
+                          th:text="${deployment.status}">status</span>
+                </td>
+                <td>
+                    <a class="app-link" target="_blank" rel="noopener"
+                       th:href="${'http://' + deployment.name + '.' + appDomain}"
+                       th:text="${'http://' + deployment.name + '.' + appDomain}">url</a>
+                </td>
+                <td class="mono" th:text="${deployment.createdAt}">created</td>
+                <td>
+                    <form method="post" th:action="@{/deployments/{id}/delete(id=${deployment.id})}"
+                          onsubmit="return confirm('Delete this deployment and all its resources?');">
+                        <button class="danger" type="submit">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section class="card empty-state" th:if="${#lists.isEmpty(deployments)}">
+        <h2>No deployments yet</h2>
+        <p>Upload a zip or tar archive with a root-level Dockerfile to launch your first app.</p>
+        <a class="button" th:href="@{/deployments/new}">Create deployment</a>
+    </section>
+</main>
+</body>
+</html>

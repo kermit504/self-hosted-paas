@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/header :: head('New deployment')}"></head>
+<body>
+<header th:replace="~{fragments/header :: nav}"></header>
+<main>
+    <div class="page-header">
+        <div>
+            <a class="hint" th:href="@{/}">Deployments</a>
+            <h1 class="page-title">New deployment</h1>
+            <p class="subtitle">Upload source and shpaas will build and route it through Traefik.</p>
+        </div>
+    </div>
+
+    <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+    <form class="card" method="post" th:action="@{/deployments}" enctype="multipart/form-data">
+        <div class="field-grid">
+            <label>
+                Name
+                <input type="text" name="name" required maxlength="63"
+                       pattern="[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?"
+                       placeholder="my-app">
+            </label>
+            <label>
+                Container port
+                <input type="number" name="containerPort" min="1" max="65535" value="80" required>
+            </label>
+        </div>
+        <p class="hint" th:text="'App URL: http://&lt;name&gt;.' + ${appDomain}">App URL</p>
+
+        <label>
+            Source archive (optional)
+            <input type="file" name="archive" accept=".zip,.tar,.tar.gz,.tgz">
+        </label>
+
+        <label>
+            Or GitHub repository URL (optional)
+            <input type="url" name="repoUrl" maxlength="512"
+                   placeholder="https://github.com/owner/repo">
+        </label>
+        <p class="hint">Provide either an archive or a public GitHub URL. The repository must contain a root-level Dockerfile.</p>
+
+        <div class="actions">
+            <button type="submit">Deploy app</button>
+            <a class="button secondary" th:href="@{/}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
